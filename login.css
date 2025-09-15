@@ -1,0 +1,32 @@
+:root{
+  --bg:#0b0d12; --card:#12151d; --text:#e8ecf1; --muted:#8a93a4; --brand:#22c55e;
+  --border:#1f2533; --danger:#ef4444; --ok:#10b981; --info:#3b82f6;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--text)}
+a{color:var(--info); text-decoration:none}
+a:hover{text-decoration:underline}
+.centered{min-height:100%; display:grid; place-items:center; padding:24px}
+.container{max-width:900px; margin:0 auto; padding:16px}
+.row{display:flex; align-items:center}
+.between{display:flex; align-items:center; justify-content:space-between}
+.stack{display:grid; gap:10px}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; max-width:420px; width:100%; box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1,h2{margin:.2rem 0 1rem 0}
+.muted{color:var(--muted)}
+.hidden{display:none}
+input,button,select{font:inherit}
+input{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#0e1118; color:var(--text)}
+.primary, .pill{background:#1a2030; border:1px solid var(--border); color:var(--text); padding:10px 14px; border-radius:999px; cursor:pointer}
+.primary{background:var(--brand); border-color:#1ea24f; color:#07210f; font-weight:600}
+.primary:hover{filter:brightness(1.05)}
+.success{background:var(--ok); color:#07210f; border:1px solid #0c8a62; padding:10px 14px; border-radius:10px; cursor:pointer}
+.ghost{background:transparent; border:1px solid var(--border); color:var(--text); padding:10px 14px; border-radius:10px; cursor:pointer}
+.bar{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border); background:#0e121a}
+.pill{display:inline-flex; align-items:center; gap:.5rem}
+.divider{display:flex; align-items:center; gap:.75rem; color:var(--muted); margin:16px 0}
+.divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--border)}
+.uaepass{display:flex; align-items:center; justify-content:center; gap:.5rem; width:100%; padding:10px 14px; border-radius:12px; cursor:pointer; border:1px solid var(--border); background:#0f1622}
+.uaepass img{height:20px; width:auto; filter:brightness(1.2)}
+.codeblock{background:#0e1118; border:1px solid var(--border); padding:12px; border-radius:10px; max-height:260px; overflow:auto}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>UAE Foods – Order</title>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link href="foods.css" rel="stylesheet"/>
+</head>
+<body><div class="top-menu"><a class="pill" href="index-en.html">🏠 Main Menu</a></div>
+<header class="bar">
+<div class="brand">🌿 UAE Foods</div>
+<nav class="row gap">
+<a class="pill ghost" href="#farm">Farm Products</a>
+<a class="pill ghost" href="#traditional">Traditional Dishes &amp; Drinks</a>
+<button class="pill primary" id="openCart">🛒 Cart (<span id="cartCount">0</span>)</button>
+</nav>
+</header>
+<main class="container">
+<!-- HERO -->
+<section class="hero card">
+<h1>Order Eco-Farm Products &amp; Traditional Emirati Foods</h1>
+<p class="muted">
+        demo: your cart is saved in your browser (localStorage). Export as CSV or copy a summary.
+      </p>
+</section>
+<!-- FARM PRODUCTS -->
+<section class="section" id="farm">
+<div class="section-head">
+<h2>🥬 Farm Products (from project docs)</h2>
+<div class="muted small">Vegetables, fruits, herbs, wheat, dairy, honey</div>
+</div>
+<div class="grid" id="gridFarm"></div>
+</section>
+<!-- TRADITIONAL DISHES & DRINKS -->
+<section class="section" id="traditional">
+<div class="section-head">
+<h2>🍽️ Traditional Emirati Foods &amp; 🥤 Drinks</h2>
+<div class="muted small">Classic dishes mapped to local ingredients + popular beverages</div>
+</div>
+<div class="grid" id="gridTrad"></div>
+</section>
+<!-- CONTACT / FOOTER -->
+<section class="section">
+<div class="card">
+<h3>Questions?</h3>
+<p class="muted">For a real checkout, connect a backend later. For now, export your order from the cart.</p>
+</div>
+<div class="footer">© <span id="year"></span> UAE Eco-Tour</div>
+</section>
+</main>
+<!-- CART MODAL -->
+<div aria-labelledby="cartTitle" aria-modal="true" class="modal" id="cartModal" role="dialog">
+<div class="dialog">
+<div class="row between">
+<h3 id="cartTitle">🛒 Your Cart</h3>
+<button class="pill ghost" id="closeCart">✖</button>
+</div>
+<div class="cart-list" id="cartList"></div>
+<div class="row between mt">
+<div class="muted">Saved locally in your browser.</div>
+<div class="row gap">
+<button class="pill danger" id="clearCart">🗑️ Clear</button>
+<button class="pill ghost" id="copySummary">📋 Copy Summary</button>
+<button class="pill success" id="exportCSV">⬇️ Export CSV</button>
+<div class="total">Total: AED <span id="cartTotal">0.00</span></div>
+</div>
+</div>
+</div>
+</div>
+<!-- APP JS -->
+<script>
+    const $ = (s,r=document)=>r.querySelector(s);
+    const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+
+    // ------- Data -------
+    // Farm products derived from your docs (produce, wheat, dairy, honey)
+    const FARM_ITEMS = [
+      {id:'veg-box',   name:'Seasonal Veggie Box',  source:'Emirates Bio Farm / Greenheart', unit:'box',    price:35, tag:'Vegetables'},
+      {id:'fruit-box', name:'Mixed Fruit Box',      source:'Ripe / My Farm Dubai',           unit:'box',    price:40, tag:'Fruits'},
+      {id:'herb-bunch',name:'Fresh Herb Bunch',     source:'Organic Farms',                  unit:'bunch',  price:8,  tag:'Herbs'},
+      {id:'milk-1l',   name:'Fresh Milk 1L',        source:'Rumailah Farm (Fujairah)',       unit:'bottle', price:9,  tag:'Dairy'},
+      {id:'yogurt-500',name:'Plain Yogurt 500g',    source:'Rumailah Farm (Fujairah)',       unit:'cup',    price:7,  tag:'Dairy'},
+      {id:'honey-250', name:'Raw Honey 250g',       source:'Mazaraa Farm (Abu Dhabi)',       unit:'jar',    price:28, tag:'Honey'}
+    ];
+
+    // Traditional Emirati dishes + beverages
+    const TRAD_ITEMS = [
+      {id:'harees',   name:'Harees',     desc:'Cracked wheat slow-cooked with meat or chicken', price:28},
+      {id:'machboos', name:'Machboos',   desc:'Spiced rice with meat/chicken/fish',             price:32},
+      {id:'luqaimat', name:'Luqaimat',   desc:'Crispy sweet dumplings with date syrup',         price:18},
+      {id:'balaleet', name:'Balaleet',   desc:'Sweet vermicelli with egg omelet',               price:16},
+      {id:'thareed',  name:'Thareed',    desc:'Bread stew with vegetables & meat',              price:30},
+      {id:'regag',    name:'Regag',      desc:'Thin crispy bread, great with honey/cheese',     price:10},
+
+      // Beverages added per your request
+      {id:'juice',    name:'Fresh Juices', desc:'Seasonal fruit juices (orange, mango, pomegranate)', price:15},
+      {id:'karak',    name:'Karak Tea',    desc:'Strong tea with milk and spices, Emirati style',     price:5}
+    ];
+
+    // ------- Render cards -------
+    function makeFarmCard(item){
+      const el = document.createElement('div');
+      el.className = 'card product';
+      el.innerHTML = `
+        <div class="row between">
+          <h4 class="title">${item.name}</h4>
+          <span class="badge">${item.tag}</span>
+        </div>
+        <p class="muted small">Source: ${item.source}</p>
+        <div class="row between mt">
+          <div class="price">AED ${item.price.toFixed(2)} <span class="muted small">/ ${item.unit}</span></div>
+          <div class="row gap">
+            <input type="number" min="1" value="1" class="qty" />
+            <button class="pill success" data-add="${item.id}">Add</button>
+          </div>
+        </div>
+      `;
+      return el;
+    }
+    function makeTradCard(item){
+      const el = document.createElement('div');
+      el.className = 'card product';
+      el.innerHTML = `
+        <div class="row between">
+          <h4 class="title">${item.name}</h4>
+          <span class="badge">Traditional</span>
+        </div>
+        <p class="muted small">${item.desc}</p>
+        <div class="row between mt">
+          <div class="price">AED ${item.price.toFixed(2)}</div>
+          <div class="row gap">
+            <input type="number" min="1" value="1" class="qty" />
+            <button class="pill success" data-add="${item.id}">Add</button>
+          </div>
+        </div>
+      `;
+      return el;
+    }
+
+    function render(){
+      // year
+      $('#year').textContent = new Date().getFullYear();
+
+      // farm
+      const gf = $('#gridFarm'); gf.innerHTML = '';
+      FARM_ITEMS.forEach(item => gf.appendChild(makeFarmCard(item)));
+
+      // traditional
+      const gt = $('#gridTrad'); gt.innerHTML = '';
+      TRAD_ITEMS.forEach(item => gt.appendChild(makeTradCard(item)));
+
+      // delegate adds
+      $('#gridFarm').addEventListener('click', onAddClick);
+      $('#gridTrad').addEventListener('click', onAddClick);
+    }
+
+    // ------- Cart -------
+    const CART_KEY = 'uaeFoodsCart';
+    function readCart(){
+      try { return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); } catch { return []; }
+    }
+    function writeCart(items){ localStorage.setItem(CART_KEY, JSON.stringify(items)); }
+    function addToCart(id, qty){
+      const cart = readCart();
+      const all = [...FARM_ITEMS, ...TRAD_ITEMS];
+      const product = all.find(p=>p.id===id);
+      if(!product) return;
+
+      const price = product.price;
+      const name = product.name;
+      const existing = cart.find(c=>c.id===id);
+      if(existing){ existing.qty += qty; }
+      else { cart.push({id, name, price, qty}); }
+      writeCart(cart);
+      updateCartCount();
+    }
+    function updateCartCount(){
+      const n = readCart().reduce((s,i)=>s+i.qty,0);
+      $('#cartCount').textContent = n;
+    }
+    function onAddClick(e){
+      const btn = e.target.closest('button[data-add]');
+      if(!btn) return;
+      const card = btn.closest('.product');
+      const qtyEl = card.querySelector('.qty');
+      const qty = Math.max(1, parseInt(qtyEl.value||'1',10));
+      addToCart(btn.getAttribute('data-add'), qty);
+      btn.textContent = 'Added ✓';
+      setTimeout(()=>btn.textContent='Add',900);
+    }
+
+    // ------- Cart UI -------
+    function openCart(){ $('#cartModal').classList.add('active'); renderCart(); }
+    function closeCart(){ $('#cartModal').classList.remove('active'); }
+    function renderCart(){
+      const host = $('#cartList');
+      const cart = readCart();
+      if(cart.length===0){
+        host.innerHTML = `<p class="muted">Your cart is empty.</p>`;
+        $('#cartTotal').textContent = '0.00';
+        return;
+      }
+      let html = `<table class="table"><thead>
+        <tr><th>Item</th><th>Qty</th><th>Price (AED)</th><th>Line</th><th></th></tr>
+      </thead><tbody>`;
+      let total = 0;
+      cart.forEach((it, idx)=>{
+        const line = it.qty * it.price;
+        total += line;
+        html += `<tr>
+          <td>${it.name}</td>
+          <td><input data-idx="${idx}" class="qtyRow" type="number" min="1" value="${it.qty}"/></td>
+          <td>${it.price.toFixed(2)}</td>
+          <td>${line.toFixed(2)}</td>
+          <td><button class="pill ghost" data-del="${idx}">✖</button></td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      $('#cartTotal').textContent = total.toFixed(2);
+      host.innerHTML = html;
+
+      // quantity change
+      host.addEventListener('change', e=>{
+        const q = e.target.closest('.qtyRow');
+        if(!q) return;
+        const idx = parseInt(q.getAttribute('data-idx'),10);
+        const cart = readCart();
+        cart[idx].qty = Math.max(1, parseInt(q.value||'1',10));
+        writeCart(cart); renderCart(); updateCartCount();
+      }, { once:true });
+
+      // delete
+      host.addEventListener('click', e=>{
+        const del = e.target.closest('button[data-del]');
+        if(!del) return;
+        const idx = parseInt(del.getAttribute('data-del'),10);
+        const cart = readCart();
+        cart.splice(idx,1);
+        writeCart(cart); renderCart(); updateCartCount();
+      }, { once:true });
+    }
+
+    // ------- Export / Copy -------
+    function exportCSV(){
+      const cart = readCart();
+      if(cart.length===0) return alert('Cart is empty.');
+      const rows = [['Item','Qty','Unit Price (AED)','Line (AED)']];
+      let total = 0;
+      cart.forEach(it=>{
+        const line = it.qty*it.price;
+        total += line;
+        rows.push([it.name, it.qty, it.price.toFixed(2), line.toFixed(2)]);
+      });
+      rows.push(['TOTAL','','', total.toFixed(2)]);
+      const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'uae-foods-order.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 1500);
+    }
+    async function copySummary(){
+      const cart = readCart();
+      if(cart.length===0) return alert('Cart is empty.');
+      let lines = ['UAE Foods Order Summary','-------------------------'];
+      let total = 0;
+      cart.forEach(it=>{
+        const line = it.qty*it.price; total += line;
+        lines.push(`${it.name} x ${it.qty} = AED ${line.toFixed(2)}`);
+      });
+      lines.push(`TOTAL = AED ${total.toFixed(2)}`);
+      try { await navigator.clipboard.writeText(lines.join('\n')); alert('Summary copied to clipboard.'); }
+      catch { alert('Copy failed.'); }
+    }
+
+    // ------- Bind events + init -------
+    (function(){
+      $('#openCart').addEventListener('click', openCart);
+      $('#closeCart').addEventListener('click', closeCart);
+      $('#clearCart').addEventListener('click', ()=>{ writeCart([]); renderCart(); updateCartCount(); });
+      $('#exportCSV').addEventListener('click', exportCSV);
+      $('#copySummary').addEventListener('click', copySummary);
+      $('#year').textContent = new Date().getFullYear();
+      render();
+      updateCartCount();
+    })();
+  </script>
+</body>
+</html>
