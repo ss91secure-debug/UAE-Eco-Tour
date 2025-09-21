@@ -12,7 +12,9 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  provider: ^6.1.2   # ✅ Added for state management (cart & itinerary)
+  provider: ^6.1.2       # ✅ State management
+  flutter_native_splash: ^2.4.1
+  flutter_launcher_icons: ^0.13.1
 
 dev_dependencies:
   flutter_test:
@@ -22,6 +24,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Example for assets if you add images later:
-  # assets:
-  #   - assets/images/
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
