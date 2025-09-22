@@ -10,7 +10,25 @@ import 'screens/itinerary_screen.dart';
 import 'screens/login_screen.dart';
 
 void main() {
-  runApp(const TmsApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: const TmsApp(),
+    ),
+  );
+}
+
+class ThemeProvider extends ChangeNotifier {
+  bool _isDark = false;
+
+  bool get isDark => _isDark;
+
+  ThemeMode get mode => _isDark ? ThemeMode.dark : ThemeMode.light;
+
+  void toggle() {
+    _isDark = !_isDark;
+    notifyListeners();
+  }
 }
 
 class TmsApp extends StatelessWidget {
@@ -18,6 +36,8 @@ class TmsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ItineraryProvider()),
@@ -27,6 +47,8 @@ class TmsApp extends StatelessWidget {
         title: 'UAE Tourism',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeProvider.mode,
         home: const _Shell(),
       ),
     );
@@ -50,12 +72,13 @@ class _ShellState extends State<_Shell> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 8,
         title: Row(
           children: [
-            // Make sure this image exists: assets/images/logo.png
             Image.asset('assets/images/logo.png', height: 28),
             const SizedBox(width: 10),
             const Text(
@@ -65,6 +88,12 @@ class _ShellState extends State<_Shell> {
           ],
         ),
         actions: [
+          // ✅ Theme toggle button
+          IconButton(
+            icon: Icon(themeProvider.isDark ? Icons.light_mode : Icons.dark_mode),
+            tooltip: themeProvider.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+            onPressed: () => themeProvider.toggle(),
+          ),
           IconButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -76,23 +105,12 @@ class _ShellState extends State<_Shell> {
       ),
       body: _screens[_index],
       bottomNavigationBar: NavigationBar(
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         selectedIndex: _index,
         destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Home',
-          ),
-        NavigationDestination(
-            icon: Icon(Icons.restaurant_menu),
-            selectedIcon: Icon(Icons.restaurant),
-            label: 'Foods',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note),
-            label: 'Itinerary',
-          ),
+          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.restaurant_menu), selectedIcon: Icon(Icons.restaurant), label: 'Foods'),
+          NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'Itinerary'),
         ],
         onDestinationSelected: (i) => setState(() => _index = i),
       ),

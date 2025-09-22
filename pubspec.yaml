@@ -33,3 +33,23 @@ flutter:
         - asset: assets/fonts/Poppins-Regular.ttf
         - asset: assets/fonts/Poppins-SemiBold.ttf
           weight: 600
+
+# ✅ Splash screen config
+flutter_native_splash:
+  color: "#0E7A3E"        # Light theme background (UAE green)
+  image: assets/images/splash.png
+  branding: assets/images/logo.png
+  color_dark: "#000000"   # Dark theme background
+  image_dark: assets/images/splash.png
+  branding_dark: assets/images/logo.png
+  android: true
+  ios: true
+  web: true
+
+# ✅ App icon config
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/logo.png
+  adaptive_icon_background: "#0E7A3E"
+  adaptive_icon_foreground: assets/images/logo.png
